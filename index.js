@@ -6,12 +6,20 @@ const bars = require('./histogram')
 const figures = require('figures')
 const chalk = require('chalk')
 const ora = require('ora')
-const spinner = ora('Crunching licenses').start()
+const jsonOutput = process.argv.slice(2).includes('--json')
+const spinner = ora('Crunching licenses')
+if (!jsonOutput) spinner.start()
+let scanFailed = false
 
 const licenses = new LicenseWatch(process.cwd() + '/node_modules/**/package.json')
 licenses.fetch()
 
 licenses.on('licensesSummary', (data) => {
+  if (jsonOutput) {
+    if (!scanFailed) console.log(JSON.stringify((data && data.licenses) || {}, null, 2))
+    return
+  }
+
   if (data === undefined || (data && data.maxLicense && data.maxLicense.count === 0)) {
     return spinner.warn(`Unable to crunch licenses from rainbow: possibly no node_modules/ directory found`)
   }
@@ -25,5 +33,11 @@ licenses.on('licensesSummary', (data) => {
 })
 
 licenses.on('error', (error) => {
+  if (jsonOutput) {
+    scanFailed = true
+    process.exitCode = 1
+    console.error(`Unable to crunch licenses from rainbow: ${error}`)
+    return
+  }
   spinner.fail(`Unable to crunch licenses from rainbow: ${error}`)
 })
