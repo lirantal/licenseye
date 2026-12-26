@@ -34,8 +34,9 @@ licenses.on('licensesSummary', (data) => {
 
 licenses.on('error', (error) => {
   if (jsonOutput) {
-    scanFailed = true
     process.exitCode = 1
+    if (scanFailed) return
+    scanFailed = true
     console.error(`Unable to crunch licenses from rainbow: ${error}`)
     return
   }
