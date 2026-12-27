@@ -24,7 +24,8 @@ In any valid Node.js project that contains a *node_modules/* directory you can r
 $ licenseye
 ```
 
-Use `--json` to write the aggregated license counts to standard output for scripts:
+The `--json` flag is available in licenseye 2.1.0 and later. It writes the
+aggregated license counts to standard output for scripts:
 
 ```bash
 $ licenseye --json
