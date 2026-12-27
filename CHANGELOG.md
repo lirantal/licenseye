@@ -1,5 +1,11 @@
 # licenseye
 
+## 2.1.0
+
+### Minor Changes
+
+- [#27](https://github.com/lirantal/licenseye/pull/27) [`c19f449`](https://github.com/lirantal/licenseye/commit/c19f4490307e82e01954de2a726b946011f1650c) Thanks [@tstotzer](https://github.com/tstotzer)! - Add `--json` to print aggregated license counts to standard output without terminal artwork.
+
 ## 2.0.4
 
 ### Patch Changes
