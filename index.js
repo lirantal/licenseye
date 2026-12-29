@@ -2,6 +2,7 @@
 'use strict'
 
 const LicenseWatch = require('licensewatch')
+const path = require('path')
 const bars = require('./histogram')
 const figures = require('figures')
 const chalk = require('chalk')
@@ -11,7 +12,9 @@ const spinner = ora('Crunching licenses')
 if (!jsonOutput) spinner.start()
 let scanFailed = false
 
-const licenses = new LicenseWatch(process.cwd() + '/node_modules/**/package.json')
+const nodeModules = process.cwd() + '/node_modules'
+const displayPath = path.normalize(nodeModules)
+const licenses = new LicenseWatch(nodeModules + '/**/package.json')
 licenses.fetch()
 
 licenses.on('licensesSummary', (data) => {
@@ -21,7 +24,7 @@ licenses.on('licensesSummary', (data) => {
   }
 
   if (data === undefined || (data && data.maxLicense && data.maxLicense.count === 0)) {
-    return spinner.warn(`Unable to crunch licenses from rainbow: possibly no node_modules/ directory found`)
+    return spinner.warn(`No licenses found in ${displayPath}. Check that your dependencies are installed.`)
   }
 
   // use 1s setTimeout to simulate animation effect
@@ -33,12 +36,13 @@ licenses.on('licensesSummary', (data) => {
 })
 
 licenses.on('error', (error) => {
+  const message = `Unable to scan licenses in ${displayPath}`
   if (jsonOutput) {
     process.exitCode = 1
     if (scanFailed) return
     scanFailed = true
-    console.error(`Unable to crunch licenses from rainbow: ${error}`)
+    console.error(`${message}: ${error}`)
     return
   }
-  spinner.fail(`Unable to crunch licenses from rainbow: ${error}`)
+  spinner.fail(`${message}: ${error}`)
 })
