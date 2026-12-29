@@ -14,8 +14,8 @@ versioning and release notes. Use Node.js 24+ and the npm version pinned in
    `npm run release` to publish it with provenance.
 
 Documentation-only and tooling-only changes do not usually need a changeset.
-For local verification, run `npm ci`, `npm run lint`, `npm test`, and
-`npm run test:coverage` before requesting a release.
+For local verification, run `npm ci`, `npm run lint`, and `npm test` before
+requesting a release.
 
 ## Publishing setup
 
