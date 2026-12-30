@@ -7,9 +7,18 @@ const bars = require('./histogram')
 const figures = require('figures')
 const chalk = require('chalk')
 const ora = require('ora')
-const jsonOutput = process.argv.slice(2).includes('--json')
+const args = process.argv.slice(2)
+const jsonOutput = args.includes('--json')
+const csvOutput = args.includes('--csv')
+const machineOutput = jsonOutput || csvOutput
+
+if (jsonOutput && csvOutput) {
+  console.error('Choose either --json or --csv, not both')
+  process.exit(1)
+}
+
 const spinner = ora('Crunching licenses')
-if (!jsonOutput) spinner.start()
+if (!machineOutput) spinner.start()
 let scanFailed = false
 
 const nodeModules = process.cwd() + '/node_modules'
@@ -18,8 +27,15 @@ const licenses = new LicenseWatch(nodeModules + '/**/package.json')
 licenses.fetch()
 
 licenses.on('licensesSummary', (data) => {
-  if (jsonOutput) {
-    if (!scanFailed) console.log(JSON.stringify((data && data.licenses) || {}, null, 2))
+  if (machineOutput) {
+    if (!scanFailed) {
+      const counts = (data && data.licenses) || {}
+      if (jsonOutput) {
+        console.log(JSON.stringify(counts, null, 2))
+      } else {
+        process.stdout.write(formatCsv(counts))
+      }
+    }
     return
   }
 
@@ -37,7 +53,7 @@ licenses.on('licensesSummary', (data) => {
 
 licenses.on('error', (error) => {
   const message = `Unable to scan licenses in ${displayPath}`
-  if (jsonOutput) {
+  if (machineOutput) {
     process.exitCode = 1
     if (scanFailed) return
     scanFailed = true
@@ -46,3 +62,13 @@ licenses.on('error', (error) => {
   }
   spinner.fail(`${message}: ${error}`)
 })
+
+// Quote CSV fields containing commas, quotes or line breaks, preserving the label itself.
+function formatCsv (counts) {
+  const rows = ['license,count']
+  for (const name of Object.keys(counts).sort()) {
+    const label = /[",\r\n]/.test(name) ? '"' + name.replace(/"/g, '""') + '"' : name
+    rows.push(label + ',' + counts[name])
+  }
+  return rows.join('\r\n') + '\r\n'
+}
