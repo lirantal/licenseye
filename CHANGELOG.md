@@ -1,5 +1,15 @@
 # licenseye
 
+## 2.2.0
+
+### Minor Changes
+
+- [#34](https://github.com/lirantal/licenseye/pull/34) [`58d2356`](https://github.com/lirantal/licenseye/commit/58d2356977506e5b2bd070ffca114dc5edfdf599) Thanks [@litil22](https://github.com/litil22)! - Add a --csv option for aggregated license counts with a header, escaped license labels, and no progress output.
+
+### Patch Changes
+
+- [#31](https://github.com/lirantal/licenseye/pull/31) [`28395df`](https://github.com/lirantal/licenseye/commit/28395dfa6927261960dc9c610c3eea03eb4e7152) Thanks [@sogav21](https://github.com/sogav21)! - Clarify license scan failures and empty results by naming the project's `node_modules` directory.
+
 ## 2.1.0
 
 ### Minor Changes
