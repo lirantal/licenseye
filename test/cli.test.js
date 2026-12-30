@@ -43,11 +43,11 @@ function fixture (t, packages = []) {
   return directory
 }
 
-function jsonOutput (directory) {
+function machineOutput (directory, ...args) {
   const env = { ...process.env, FORCE_COLOR: '1' }
   delete env.NO_COLOR
   delete env.NODE_DISABLE_COLORS
-  return spawnSync(process.execPath, [path.resolve(__dirname, '../dist.js'), '--json'], {
+  return spawnSync(process.execPath, [path.resolve(__dirname, '../dist.js'), ...args], {
     cwd: directory,
     encoding: 'utf8',
     timeout: 10000,
@@ -58,7 +58,7 @@ function jsonOutput (directory) {
 test('built CLI emits only JSON license counts with --json', (t) => {
   const label = 'custom "license"\nwith Unicode: \u00e9'
   const directory = fixture(t, [['one', 'MIT'], ['two', 'MIT'], ['three', label]])
-  const result = jsonOutput(directory)
+  const result = machineOutput(directory, '--json')
   assert.ifError(result.error)
   assert.equal(result.status, 0)
   assert.equal(result.stderr, '')
@@ -70,7 +70,7 @@ for (const withModules of [false, true]) {
   test(`built CLI emits an empty JSON object with ${withModules ? 'empty' : 'missing'} node_modules`, (t) => {
     const directory = fixture(t)
     if (withModules) fs.mkdirSync(path.join(directory, 'node_modules'))
-    const result = jsonOutput(directory)
+    const result = machineOutput(directory, '--json')
     assert.ifError(result.error)
     assert.equal(result.status, 0)
     assert.equal(result.stderr, '')
@@ -81,10 +81,69 @@ for (const withModules of [false, true]) {
 test('built CLI fails without a JSON summary when a package cannot be read', (t) => {
   const directory = fixture(t, [['one', 'MIT']])
   fs.mkdirSync(path.join(directory, 'node_modules', 'broken', 'package.json'), { recursive: true })
-  const result = jsonOutput(directory)
+  const result = machineOutput(directory, '--json')
   assert.ifError(result.error)
   assert.equal(result.status, 1)
   assert.equal(result.stdout, '')
   assert.ok(result.stderr.startsWith(`Unable to scan licenses in ${path.join(directory, 'node_modules')}: `), result.stderr)
   assert.match(result.stderr, /EISDIR/)
+})
+
+test('built CLI emits deterministic CSV license counts with --csv', (t) => {
+  const label = 'custom, "license"\r\nwith Unicode: \u00e9'
+  const formula = '=1+1'
+  const directory = fixture(t, [['one', 'MIT'], ['two', 'MIT'], ['three', 'ISC'], ['four', label], ['five', formula]])
+  const result = machineOutput(directory, '--csv')
+  assert.ifError(result.error)
+  assert.equal(result.status, 0)
+  assert.equal(result.stderr, '')
+  assert.equal(result.stdout, 'license,count\r\n=1+1,1\r\nISC,1\r\nMIT,2\r\n"custom, ""license""\r\nwith Unicode: \u00e9",1\r\n')
+})
+
+test('built CLI quotes each CSV delimiter independently', (t) => {
+  const directory = fixture(t, [
+    ['one', 'comma,label'],
+    ['two', 'cr\ronly'],
+    ['three', 'lf\nonly'],
+    ['four', 'quote"only']
+  ])
+  const result = machineOutput(directory, '--csv')
+  assert.ifError(result.error)
+  assert.equal(result.status, 0)
+  assert.equal(result.stderr, '')
+  assert.equal(result.stdout, 'license,count\r\n"comma,label",1\r\n"cr\ronly",1\r\n"lf\nonly",1\r\n"quote""only",1\r\n')
+})
+
+for (const withModules of [false, true]) {
+  test(`built CLI emits only the CSV header with ${withModules ? 'empty' : 'missing'} node_modules`, (t) => {
+    const directory = fixture(t)
+    if (withModules) fs.mkdirSync(path.join(directory, 'node_modules'))
+    const result = machineOutput(directory, '--csv')
+    assert.ifError(result.error)
+    assert.equal(result.status, 0)
+    assert.equal(result.stderr, '')
+    assert.equal(result.stdout, 'license,count\r\n')
+  })
+}
+
+test('built CLI fails without a CSV summary when a package cannot be read', (t) => {
+  const directory = fixture(t, [['one', 'MIT']])
+  fs.mkdirSync(path.join(directory, 'node_modules', 'broken', 'package.json'), { recursive: true })
+  const result = machineOutput(directory, '--csv')
+  assert.ifError(result.error)
+  assert.equal(result.status, 1)
+  assert.equal(result.stdout, '')
+  assert.ok(result.stderr.startsWith(`Unable to scan licenses in ${path.join(directory, 'node_modules')}: `), result.stderr)
+  assert.match(result.stderr, /EISDIR/)
+})
+
+test('built CLI rejects conflicting JSON and CSV output flags', (t) => {
+  const directory = fixture(t, [['one', 'MIT']])
+  for (const args of [['--csv', '--json'], ['--json', '--csv']]) {
+    const result = machineOutput(directory, ...args)
+    assert.ifError(result.error)
+    assert.equal(result.status, 1)
+    assert.equal(result.stdout, '')
+    assert.match(result.stderr, /Choose either --json or --csv, not both/)
+  }
 })

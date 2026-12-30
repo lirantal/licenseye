@@ -44,6 +44,28 @@ JSON mode omits the chart and progress messages. Missing or empty `node_modules/
 produces `{}`. If the license scanner reports an error, the command writes the
 error to standard error, exits with a nonzero status, and omits the JSON summary.
 
+Use `--csv` to write the same license counts as comma-separated values:
+
+```bash
+$ licenseye --csv
+```
+
+```csv
+license,count
+ISC,1
+MIT,2
+```
+
+CSV output includes a header and sorts the rows by license name. Missing or
+empty `node_modules/` produces only the header. Like JSON mode, CSV mode
+omits progress messages, reports scan failures on standard error, and exits
+with a nonzero status without a partial summary. Choose either `--json` or
+`--csv`, not both.
+
+License names are kept unchanged, including custom labels from dependency
+metadata. If you import the CSV into a spreadsheet, import the license column
+as text rather than formulas.
+
 # Related
 
 * [licensewatch](https://github.com/lirantal/licensewatch) - event-emitter Node.js library that recurses a *node_modules/* directory to fetch license information.
