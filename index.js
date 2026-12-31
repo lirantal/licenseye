@@ -21,9 +21,9 @@ const spinner = ora('Crunching licenses')
 if (!machineOutput) spinner.start()
 let scanFailed = false
 
-const nodeModules = process.cwd() + '/node_modules'
-const displayPath = path.normalize(nodeModules)
-const licenses = new LicenseWatch(nodeModules + '/**/package.json')
+const displayPath = path.join(process.cwd(), 'node_modules')
+// Keep the working directory out of the glob so its name is always literal.
+const licenses = new LicenseWatch('node_modules/**/package.json')
 licenses.fetch()
 
 licenses.on('licensesSummary', (data) => {
