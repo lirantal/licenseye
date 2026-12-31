@@ -66,6 +66,22 @@ test('built CLI emits only JSON license counts with --json', (t) => {
   assert.ok(result.stdout.endsWith('\n'))
 })
 
+test('built CLI treats brackets in the project directory literally', (t) => {
+  const root = fixture(t)
+  // If the project path is part of the glob, [app] matches the sibling a.
+  for (const [project, license] of [['[app]', 'MIT'], ['a', 'ISC']]) {
+    const modulePath = path.join(root, project, 'node_modules', 'dependency')
+    fs.mkdirSync(modulePath, { recursive: true })
+    fs.writeFileSync(path.join(modulePath, 'package.json'), JSON.stringify({ name: 'dependency', license }))
+  }
+
+  const result = machineOutput(path.join(root, '[app]'), '--json')
+  assert.ifError(result.error)
+  assert.equal(result.status, 0)
+  assert.equal(result.stderr, '')
+  assert.deepEqual(JSON.parse(result.stdout), { MIT: 1 })
+})
+
 for (const withModules of [false, true]) {
   test(`built CLI emits an empty JSON object with ${withModules ? 'empty' : 'missing'} node_modules`, (t) => {
     const directory = fixture(t)
