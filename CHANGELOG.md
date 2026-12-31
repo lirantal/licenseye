@@ -1,5 +1,11 @@
 # licenseye
 
+## 2.2.1
+
+### Patch Changes
+
+- [#37](https://github.com/lirantal/licenseye/pull/37) [`a44d90b`](https://github.com/lirantal/licenseye/commit/a44d90b06b372c6fdb8dda96073d0e3226d47c0d) Thanks [@lord7a7](https://github.com/lord7a7)! - Scan the current project's dependencies even when the directory name contains glob characters like brackets. Previously the CLI could report a neighboring project's licenses or miss installed packages.
+
 ## 2.2.0
 
 ### Minor Changes
