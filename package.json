@@ -1,6 +1,6 @@
 {
   "name": "licenseye",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "Node.js CLI tool to visualize an aggregate list of your dependencies' licenses Edit Add topics",
   "main": "dist.js",
   "repository": "git@github.com:lirantal/licenseye.git",
